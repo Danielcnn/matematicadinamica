@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Blog GeoGebra — Catálogo em Branco</title>
+  <title>Blog GeoGebra — Catálogo Dinâmico</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     .line-clamp-2 {
@@ -24,11 +24,14 @@
           Blog <span class="text-indigo-600">GeoGebra</span>
         </h1>
         <p class="text-sm text-slate-500">
-          Comece do zero: adicione seus applets, capas/imagens, likes, visualização e download HTML.
+          Carregamento automático de <code>applets-geogebra.json</code> · Likes, visualização e download HTML.
         </p>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
+        <button id="btnSyncRemote" class="px-3.5 py-2 text-sm font-medium text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition">
+          Atualizar do JSON
+        </button>
         <button id="btnOpenImport" class="px-3.5 py-2 text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition">
           Importar JSON
         </button>
@@ -63,8 +66,11 @@
     </section>
 
     <!-- Status / Contador -->
-    <div class="flex items-center justify-between mb-4 text-sm text-slate-600">
-      <span id="resultsCount">0 applets cadastrados</span>
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-4 text-sm text-slate-600">
+      <div class="flex items-center gap-3">
+        <span id="resultsCount">Carregando applets...</span>
+        <span id="syncStatus" class="text-xs text-slate-400"></span>
+      </div>
       <div class="flex items-center gap-4">
         <button id="btnExportJson" class="text-xs font-medium text-indigo-600 hover:underline">
           Exportar JSON
@@ -78,10 +84,10 @@
     <!-- Grade de Cards -->
     <section id="cardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></section>
 
-    <!-- Estado Vazio Inicial -->
+    <!-- Estado Vazio -->
     <div id="emptyState" class="hidden text-center py-16 px-4 bg-white rounded-xl border border-dashed border-slate-300">
       <p id="emptyMessage" class="text-slate-600 font-medium">Nenhum applet incluído ainda.</p>
-      <p id="emptySub" class="text-xs text-slate-400 mt-1">Clique em "+ Novo Applet" para adicionar o ID/link e a imagem de capa.</p>
+      <p id="emptySub" class="text-xs text-slate-400 mt-1">Clique em "+ Novo Applet" ou "Atualizar do JSON".</p>
       <button id="btnEmptyAction" class="mt-4 px-4 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg transition">
         + Novo Applet
       </button>
@@ -91,7 +97,7 @@
   <!-- Rodapé -->
   <footer class="bg-white border-t border-slate-200 mt-10">
     <div class="max-w-6xl mx-auto px-4 py-4 text-center text-xs text-slate-500">
-      Catálogo em branco · Imagens via URL ou upload local (Data URL) · Visualização sob demanda e download HTML standalone.
+      Blog GeoGebra · Sincronização automática com <code>applets-geogebra.json</code> (sem cache antigo) · Visualização sob demanda e download HTML standalone.
     </div>
   </footer>
 
@@ -231,9 +237,7 @@
   </div>
 
   <script>
-    // Começa totalmente vazio: nenhum applet incluído por padrão
-    const INITIAL_APPLETS = [];
-
+    const REMOTE_JSON_FILE = 'applets-geogebra.json';
     const STORAGE_APPLETS_KEY = 'geogebra_blog_blank_applets_v1';
     const STORAGE_LIKES_KEY = 'geogebra_blog_blank_likes_v1';
     const CATEGORIES = ['Todos', 'Geometria', 'Cálculo', 'Álgebra', 'Funções'];
@@ -241,6 +245,7 @@
     let activeCategory = 'Todos';
     let currentPreviewApplet = null;
     let currentUploadedImageData = '';
+    let applets = [];
 
     function extractAppletId(raw) {
       const str = String(raw || '').trim();
@@ -249,16 +254,35 @@
       return str.replace(/^https?:\/\/(www\.)?geogebra\.org\/m\//i, '').split(/[/?#]/)[0];
     }
 
-    function loadApplets() {
+    function normalizeApplet(item) {
+      const cleanId = extractAppletId(item && item.id);
+      if (!cleanId) return null;
+      return {
+        id: cleanId,
+        title: item.title || `Applet ${cleanId}`,
+        category: CATEGORIES.includes(item.category) ? item.category : 'Geometria',
+        description: item.description || 'Construção interativa no GeoGebra.',
+        image: item.image || '',
+        baseLikes: Number(item.baseLikes) || 0,
+        date: item.date || new Date().toISOString().slice(0, 10)
+      };
+    }
+
+    function loadLocalApplets() {
       try {
         const saved = localStorage.getItem(STORAGE_APPLETS_KEY);
-        if (saved) return JSON.parse(saved);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) return parsed.map(normalizeApplet).filter(Boolean);
+        }
       } catch (e) {}
-      return [...INITIAL_APPLETS];
+      return [];
     }
 
     function saveApplets(list) {
-      localStorage.setItem(STORAGE_APPLETS_KEY, JSON.stringify(list));
+      try {
+        localStorage.setItem(STORAGE_APPLETS_KEY, JSON.stringify(list));
+      } catch (e) {}
     }
 
     function getLikesMap() {
@@ -270,7 +294,9 @@
     }
 
     function saveLikesMap(map) {
-      localStorage.setItem(STORAGE_LIKES_KEY, JSON.stringify(map));
+      try {
+        localStorage.setItem(STORAGE_LIKES_KEY, JSON.stringify(map));
+      } catch (e) {}
     }
 
     function toggleLike(id) {
@@ -280,7 +306,37 @@
       renderCards();
     }
 
-    let applets = loadApplets();
+    async function loadRemoteJson(showFeedback = false) {
+      const statusEl = document.getElementById('syncStatus');
+      if (showFeedback) statusEl.textContent = 'Sincronizando...';
+
+      try {
+        const res = await fetch(`${REMOTE_JSON_FILE}?v=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const remoteList = await res.json();
+        if (!Array.isArray(remoteList)) throw new Error('JSON não é uma lista.');
+
+        const normalizedRemote = remoteList.map(normalizeApplet).filter(Boolean);
+        const localList = loadLocalApplets();
+
+        // Mescla: itens do applets-geogebra.json prevalecem por ID; extras locais são preservados
+        const mergedMap = new Map();
+        normalizedRemote.forEach(item => mergedMap.set(item.id, item));
+        localList.forEach(item => {
+          if (!mergedMap.has(item.id)) mergedMap.set(item.id, item);
+        });
+
+        applets = Array.from(mergedMap.values());
+        saveApplets(applets);
+        statusEl.textContent = `Sincronizado (${normalizedRemote.length} no JSON)`;
+        renderCards();
+      } catch (err) {
+        console.warn('Não foi possível ler applets-geogebra.json:', err);
+        applets = loadLocalApplets();
+        statusEl.textContent = 'Usando dados locais';
+        renderCards();
+      }
+    }
 
     function escapeHtml(str) {
       return String(str || '')
@@ -388,7 +444,7 @@
         empty.classList.remove('hidden');
         if (applets.length === 0) {
           emptyMsg.textContent = 'Nenhum applet incluído ainda.';
-          emptySub.textContent = 'Clique em "+ Novo Applet" para incluir o applet e a imagem de capa.';
+          emptySub.textContent = 'Clique em "+ Novo Applet" ou em "Atualizar do JSON".';
           emptyBtn.textContent = '+ Novo Applet';
           emptyBtn.onclick = () => openAddModal(-1);
         } else {
@@ -601,6 +657,7 @@
     });
 
     // Eventos gerais
+    document.getElementById('btnSyncRemote').addEventListener('click', () => loadRemoteJson(true));
     document.getElementById('btnOpenAdd').addEventListener('click', () => openAddModal(-1));
     document.getElementById('btnCloseAdd').addEventListener('click', closeAddModal);
     document.getElementById('btnCancelAdd').addEventListener('click', closeAddModal);
@@ -613,7 +670,7 @@
 
     document.getElementById('btnClearAll').addEventListener('click', () => {
       if (applets.length === 0) return;
-      if (confirm('Remover todos os applets cadastrados?')) {
+      if (confirm('Remover todos os applets locais? (Itens presentes no applets-geogebra.json voltarão ao recarregar a página.)')) {
         applets = [];
         saveApplets(applets);
         renderCards();
@@ -638,18 +695,10 @@
         const existingIds = new Set(applets.map(a => a.id));
         let added = 0;
         parsed.forEach(item => {
-          const cleanId = extractAppletId(item && item.id);
-          if (cleanId && !existingIds.has(cleanId)) {
-            applets.push({
-              id: cleanId,
-              title: item.title || `Applet ${cleanId}`,
-              category: CATEGORIES.includes(item.category) ? item.category : 'Geometria',
-              description: item.description || 'Construção interativa no GeoGebra.',
-              image: item.image || '',
-              baseLikes: Number(item.baseLikes) || 0,
-              date: item.date || new Date().toISOString().slice(0, 10)
-            });
-            existingIds.add(cleanId);
+          const normalized = normalizeApplet(item);
+          if (normalized && !existingIds.has(normalized.id)) {
+            applets.push(normalized);
+            existingIds.add(normalized.id);
             added++;
           }
         });
@@ -677,7 +726,7 @@
     });
 
     renderCategories();
-    renderCards();
+    loadRemoteJson(true);
   </script>
 </body>
 </html>
