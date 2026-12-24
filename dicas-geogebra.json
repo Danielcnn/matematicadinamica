@@ -1,0 +1,92 @@
+[
+  {
+    "id": "integrais-definidas-dica",
+    "title": "Integrais definidas - gráfico",
+    "category": "Cálculo",
+    "command": "Integral(f, a, b)",
+    "description": "Uma integral definida é uma ferramenta matemática usada para calcular a área sob uma curva em um gráfico, e ela possui limites de integração (um valor inicial e um valor final) que resultam em um número real fixo.",
+    "steps": [
+      "Defina a função f(x) na janela de Álgebra.",
+      "Crie os controles deslizantes a e b para os limites de integração.",
+      "Digite Integral(f, a, b) para sombrear a área e obter o valor."
+    ],
+    "image": "https://danielcnn.github.io/matematicadinamica/integraisdefinidas.png",
+    "baseLikes": 1,
+    "date": "2026-12-23"
+  },
+  {
+    "id": "derivada-em-um-ponto",
+    "title": "Derivada e reta tangente dinâmica",
+    "category": "Cálculo",
+    "command": "Tangente(A, f)",
+    "description": "Visualize a inclinação da reta tangente em tempo real movendo um ponto sobre a curva e comparando com a função derivada.",
+    "steps": [
+      "Escreva a função f(x) na janela de Álgebra.",
+      "Crie um ponto A sobre f usando Ponto(f).",
+      "Digite Tangente(A, f) e, em seguida, Derivada(f)."
+    ],
+    "image": "",
+    "baseLikes": 0,
+    "date": "2026-12-24"
+  },
+  {
+    "id": "controle-deslizante-parametros",
+    "title": "Controles deslizantes para parâmetros",
+    "category": "Funções",
+    "command": "a = 1",
+    "description": "Use controles deslizantes para explorar translações, reflexões e dilatações em funções sem reescrever a expressão algébrica.",
+    "steps": [
+      "Crie os parâmetros a, h e k como controles deslizantes.",
+      "Defina f(x) = a * (x - h)^2 + k.",
+      "Arraste os controles para observar o deslocamento do vértice."
+    ],
+    "image": "",
+    "baseLikes": 0,
+    "date": "2026-12-24"
+  },
+  {
+    "id": "sequencia-de-poligonos",
+    "title": "Sequência de pontos e polígonos",
+    "category": "Geometria",
+    "command": "Sequência(k, k, 1, n)",
+    "description": "Automatize construções repetitivas combinando a ferramenta Sequência com um controle deslizante inteiro n.",
+    "steps": [
+      "Crie um controle deslizante inteiro n de 3 a 12.",
+      "Use PolígonoRegular(A, B, n) ou gere vértices com Sequência.",
+      "Ative a animação para demonstrar convergências geométricas."
+    ],
+    "image": "",
+    "baseLikes": 0,
+    "date": "2026-12-24"
+  },
+  {
+    "id": "resolver-sistemas-algebra",
+    "title": "Resolver equações e sistemas no CAS",
+    "category": "Álgebra",
+    "command": "Resolver({x + y = 5, x - y = 1}, {x, y})",
+    "description": "Combine a visualização gráfica com o CAS para verificar soluções exatas ou simbólicas de equações e sistemas.",
+    "steps": [
+      "Abra a janela CAS ou use a entrada algébrica.",
+      "Digite o comando Resolver com a lista de equações e variáveis.",
+      "Compare o resultado simbólico com a interseção no gráfico."
+    ],
+    "image": "",
+    "baseLikes": 0,
+    "date": "2026-12-24"
+  },
+  {
+    "id": "atalho-barra-entrada",
+    "title": "Busca rápida de comandos na entrada",
+    "category": "Comandos",
+    "command": "Tab / Enter",
+    "description": "Digite as primeiras letras de um comando na barra de entrada para ver a sintaxe sugerida e navegar pelos parâmetros.",
+    "steps": [
+      "Clique na barra de entrada ou comece a digitar.",
+      "Observe a lista de sugestões de comandos do GeoGebra.",
+      "Use as setas para escolher a sobrecarga desejada e pressione Enter."
+    ],
+    "image": "",
+    "baseLikes": 0,
+    "date": "2026-12-24"
+  }
+]
