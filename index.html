@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Blog GeoGebra — Catálogo Dinâmico</title>
+  <title>Dicas de GeoGebra — Catálogo Dinâmico</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     .line-clamp-2 {
@@ -21,10 +21,10 @@
     <div class="max-w-6xl mx-auto px-4 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
       <div>
         <h1 class="text-2xl font-bold text-slate-900 tracking-tight">
-          Blog <span class="text-indigo-600">GeoGebra</span>
+          Dicas de <span class="text-indigo-600">GeoGebra</span>
         </h1>
         <p class="text-sm text-slate-500">
-          Carregamento automático de <code>applets-geogebra.json</code> · Likes, visualização e download HTML.
+          Carregamento automático de <code>dicas-geogebra.json</code> · Likes, leitura rápida e edição local.
         </p>
       </div>
 
@@ -35,8 +35,11 @@
         <button id="btnOpenImport" class="px-3.5 py-2 text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition">
           Importar JSON
         </button>
+        <button id="btnDownloadSite" class="px-3.5 py-2 text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition">
+          Baixar HTML
+        </button>
         <button id="btnOpenAdd" class="px-3.5 py-2 text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg transition shadow-sm">
-          + Novo Applet
+          + Nova Dica
         </button>
       </div>
     </div>
@@ -49,7 +52,7 @@
         <input
           id="searchInput"
           type="text"
-          placeholder="Buscar por título, descrição ou ID do applet..."
+          placeholder="Buscar por título, comando, atalho ou descrição..."
           class="flex-1 px-4 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
         />
         <button
@@ -68,7 +71,7 @@
     <!-- Status / Contador -->
     <div class="flex flex-wrap items-center justify-between gap-2 mb-4 text-sm text-slate-600">
       <div class="flex items-center gap-3">
-        <span id="resultsCount">Carregando applets...</span>
+        <span id="resultsCount">Carregando dicas...</span>
         <span id="syncStatus" class="text-xs text-slate-400"></span>
       </div>
       <div class="flex items-center gap-4">
@@ -86,10 +89,10 @@
 
     <!-- Estado Vazio -->
     <div id="emptyState" class="hidden text-center py-16 px-4 bg-white rounded-xl border border-dashed border-slate-300">
-      <p id="emptyMessage" class="text-slate-600 font-medium">Nenhum applet incluído ainda.</p>
-      <p id="emptySub" class="text-xs text-slate-400 mt-1">Clique em "+ Novo Applet" ou "Atualizar do JSON".</p>
+      <p id="emptyMessage" class="text-slate-600 font-medium">Nenhuma dica cadastrada ainda.</p>
+      <p id="emptySub" class="text-xs text-slate-400 mt-1">Clique em "+ Nova Dica" ou "Atualizar do JSON".</p>
       <button id="btnEmptyAction" class="mt-4 px-4 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg transition">
-        + Novo Applet
+        + Nova Dica
       </button>
     </div>
   </main>
@@ -97,61 +100,51 @@
   <!-- Rodapé -->
   <footer class="bg-white border-t border-slate-200 mt-10">
     <div class="max-w-6xl mx-auto px-4 py-4 text-center text-xs text-slate-500">
-      Blog GeoGebra · Sincronização automática com <code>applets-geogebra.json</code> (sem cache antigo) · Visualização sob demanda e download HTML standalone.
+      Dicas de GeoGebra · Sincronização com <code>dicas-geogebra.json</code> · Sem incorporação de applets.
     </div>
   </footer>
 
-  <!-- Modal: Visualizar Applet -->
-  <div id="previewModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-    <div class="bg-white w-full max-w-4xl rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
-      <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between gap-3">
+  <!-- Modal: Ler Dica Completa -->
+  <div id="readModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-start justify-between gap-3">
         <div class="min-w-0">
-          <h2 id="modalTitle" class="text-lg font-bold text-slate-900 truncate">Título do Applet</h2>
-          <p id="modalMeta" class="text-xs text-slate-500"></p>
+          <p id="readMeta" class="text-xs font-semibold text-indigo-600 uppercase tracking-wider mb-0.5"></p>
+          <h2 id="readTitle" class="text-xl font-bold text-slate-900">Título da Dica</h2>
         </div>
-        <div class="flex items-center gap-2 shrink-0">
-          <button id="modalDownloadBtn" class="px-3 py-1.5 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition">
-            Baixar HTML
-          </button>
-          <a id="modalExternalLink" href="#" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition">
-            Abrir no GeoGebra
-          </a>
-          <button id="btnClosePreview" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg text-lg leading-none" aria-label="Fechar">
-            ✕
-          </button>
-        </div>
+        <button id="btnCloseRead" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg text-lg leading-none" aria-label="Fechar">
+          ✕
+        </button>
       </div>
-      <div class="flex-1 bg-slate-100 flex items-center justify-center p-2 min-h-[420px]">
-        <iframe
-          id="modalIframe"
-          src=""
-          class="w-full h-[65vh] min-h-[400px] border-0 rounded-lg bg-white"
-          allowfullscreen
-        ></iframe>
+      <div class="p-5 overflow-y-auto space-y-4">
+        <img id="readImage" src="" alt="" class="hidden w-full h-56 object-cover rounded-xl border border-slate-200" />
+        <p id="readDescription" class="text-sm text-slate-700 leading-relaxed whitespace-pre-line"></p>
+        <div id="readCommandBox" class="hidden p-3.5 rounded-xl bg-slate-900 text-slate-100">
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Comando / Atalho</span>
+            <button id="btnCopyCommand" type="button" class="text-xs font-medium text-indigo-300 hover:text-white">
+              Copiar
+            </button>
+          </div>
+          <code id="readCommand" class="text-sm font-mono break-all"></code>
+        </div>
+        <div id="readStepsBox" class="hidden">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Passo a passo</h3>
+          <ol id="readSteps" class="list-decimal list-inside space-y-1.5 text-sm text-slate-700"></ol>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- Modal: Adicionar / Editar Applet -->
+  <!-- Modal: Adicionar / Editar Dica -->
   <div id="addModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
     <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
       <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
-        <h2 id="addModalTitle" class="text-lg font-bold text-slate-900">Novo Applet</h2>
+        <h2 id="addModalTitle" class="text-lg font-bold text-slate-900">Nova Dica</h2>
         <button id="btnCloseAdd" class="text-slate-400 hover:text-slate-700 text-lg leading-none">✕</button>
       </div>
       <form id="addForm" class="p-5 space-y-3.5 overflow-y-auto">
         <input id="editIndex" type="hidden" value="-1" />
-
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">ID ou URL do GeoGebra *</label>
-          <input
-            id="newId"
-            required
-            type="text"
-            placeholder="Ex: ug9qrcq4 ou https://www.geogebra.org/m/ug9qrcq4"
-            class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
-          />
-        </div>
 
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">Título *</label>
@@ -159,7 +152,7 @@
             id="newTitle"
             required
             type="text"
-            placeholder="Ex: Derivada pela definição"
+            placeholder="Ex: Como criar um controle deslizante"
             class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
           />
         </div>
@@ -172,12 +165,23 @@
               <option value="Cálculo">Cálculo</option>
               <option value="Álgebra">Álgebra</option>
               <option value="Funções">Funções</option>
+              <option value="Comandos">Comandos</option>
             </select>
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Likes iniciais</label>
             <input id="newBaseLikes" type="number" min="0" value="0" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
           </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Comando ou atalho (opcional)</label>
+          <input
+            id="newCommand"
+            type="text"
+            placeholder="Ex: Integral(f, a, b) ou Ctrl + F"
+            class="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          />
         </div>
 
         <!-- Imagem de Capa: URL ou Upload -->
@@ -203,8 +207,13 @@
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Descrição</label>
-          <textarea id="newDesc" rows="2" placeholder="Breve resumo do applet..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Descrição / Resumo</label>
+          <textarea id="newDesc" rows="3" placeholder="Explique a dica de forma clara..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Passo a passo (1 passo por linha, opcional)</label>
+          <textarea id="newSteps" rows="3" placeholder="Abra a janela de Álgebra&#10;Digite a função&#10;Ative a ferramenta desejada" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
         </div>
 
         <div class="pt-2 flex justify-end gap-2">
@@ -219,14 +228,14 @@
   <div id="importModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
     <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
-        <h2 class="text-lg font-bold text-slate-900">Importar Lista JSON</h2>
+        <h2 class="text-lg font-bold text-slate-900">Importar Dicas (JSON)</h2>
         <button id="btnCloseImport" class="text-slate-400 hover:text-slate-700 text-lg leading-none">✕</button>
       </div>
       <div class="p-5 space-y-3">
         <p class="text-xs text-slate-600">
-          Cole um array JSON com <code>id</code>, <code>title</code>, <code>category</code>, <code>description</code> e opcionalmente <code>image</code>.
+          Cole um array JSON com <code>title</code>, <code>category</code>, <code>description</code> e opcionalmente <code>command</code>, <code>steps</code> e <code>image</code>.
         </p>
-        <textarea id="importJsonText" rows="8" placeholder='[{"id": "abc123", "title": "Meu Applet", "category": "Geometria", "image": "https://...", "description": "..."}]' class="w-full px-3 py-2 text-xs font-mono border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+        <textarea id="importJsonText" rows="8" placeholder='[{"title": "Área entre curvas", "category": "Cálculo", "command": "IntegralBetween(f, g, a, b)", "description": "..."}]' class="w-full px-3 py-2 text-xs font-mono border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
         <p id="importError" class="hidden text-xs text-red-600 font-medium"></p>
         <div class="flex justify-end gap-2 pt-1">
           <button type="button" id="btnCancelImport" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-lg">Cancelar</button>
@@ -237,51 +246,80 @@
   </div>
 
   <script>
-    const REMOTE_JSON_FILE = 'applets-geogebra.json';
-    const STORAGE_APPLETS_KEY = 'geogebra_blog_blank_applets_v1';
-    const STORAGE_LIKES_KEY = 'geogebra_blog_blank_likes_v1';
-    const CATEGORIES = ['Todos', 'Geometria', 'Cálculo', 'Álgebra', 'Funções'];
+    const REMOTE_JSON_FILE = 'dicas-geogebra.json';
+    const STORAGE_TIPS_KEY = 'geogebra_tips_v1';
+    const STORAGE_LIKES_KEY = 'geogebra_tips_likes_v1';
+    const CATEGORIES = ['Todos', 'Geometria', 'Cálculo', 'Álgebra', 'Funções', 'Comandos'];
+
+    const DEFAULT_TIPS = [
+      {
+        id: 'integrais-definidas-dica',
+        title: 'Integrais definidas - gráfico',
+        category: 'Cálculo',
+        command: 'Integral(f, a, b)',
+        description: 'Uma integral definida é uma ferramenta matemática usada para calcular a área sob uma curva em um gráfico, com limites inicial e final que resultam em um número real fixo.',
+        steps: [
+          'Defina a função f(x) na janela de Álgebra.',
+          'Crie os controles deslizantes a e b para os limites de integração.',
+          'Digite Integral(f, a, b) para sombrear a área e obter o valor.'
+        ],
+        image: 'https://danielcnn.github.io/matematicadinamica/integraisdefinidas.png',
+        baseLikes: 1,
+        date: '2026-12-23'
+      }
+    ];
 
     let activeCategory = 'Todos';
-    let currentPreviewApplet = null;
     let currentUploadedImageData = '';
-    let applets = [];
+    let tips = [];
 
-    function extractAppletId(raw) {
-      const str = String(raw || '').trim();
-      const match = str.match(/\/m\/([a-zA-Z0-9_-]+)/);
-      if (match) return match[1];
-      return str.replace(/^https?:\/\/(www\.)?geogebra\.org\/m\//i, '').split(/[/?#]/)[0];
+    function makeTipId(title) {
+      const base = String(title || 'dica')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '')
+        .slice(0, 32);
+      return `${base || 'dica'}-${Math.random().toString(36).slice(2, 6)}`;
     }
 
-    function normalizeApplet(item) {
-      const cleanId = extractAppletId(item && item.id);
-      if (!cleanId) return null;
+    function normalizeTip(item) {
+      if (!item || !item.title) return null;
+      const steps = Array.isArray(item.steps)
+        ? item.steps.map(s => String(s).trim()).filter(Boolean)
+        : String(item.steps || '')
+            .split('\n')
+            .map(s => s.trim())
+            .filter(Boolean);
+
       return {
-        id: cleanId,
-        title: item.title || `Applet ${cleanId}`,
+        id: String(item.id || makeTipId(item.title)),
+        title: String(item.title).trim(),
         category: CATEGORIES.includes(item.category) ? item.category : 'Geometria',
-        description: item.description || 'Construção interativa no GeoGebra.',
-        image: item.image || '',
-        baseLikes: Number(item.baseLikes) || 0,
+        command: String(item.command || '').trim(),
+        description: String(item.description || 'Dica prática para usar no GeoGebra.').trim(),
+        steps,
+        image: String(item.image || '').trim(),
+        baseLikes: Math.max(0, Number(item.baseLikes) || 0),
         date: item.date || new Date().toISOString().slice(0, 10)
       };
     }
 
-    function loadLocalApplets() {
+    function loadLocalTips() {
       try {
-        const saved = localStorage.getItem(STORAGE_APPLETS_KEY);
-        if (saved) {
+        const saved = localStorage.getItem(STORAGE_TIPS_KEY);
+        if (saved !== null) {
           const parsed = JSON.parse(saved);
-          if (Array.isArray(parsed)) return parsed.map(normalizeApplet).filter(Boolean);
+          if (Array.isArray(parsed)) return parsed.map(normalizeTip).filter(Boolean);
         }
       } catch (e) {}
-      return [];
+      return DEFAULT_TIPS.map(normalizeTip);
     }
 
-    function saveApplets(list) {
+    function saveTips(list) {
       try {
-        localStorage.setItem(STORAGE_APPLETS_KEY, JSON.stringify(list));
+        localStorage.setItem(STORAGE_TIPS_KEY, JSON.stringify(list));
       } catch (e) {}
     }
 
@@ -316,23 +354,21 @@
         const remoteList = await res.json();
         if (!Array.isArray(remoteList)) throw new Error('JSON não é uma lista.');
 
-        const normalizedRemote = remoteList.map(normalizeApplet).filter(Boolean);
-        const localList = loadLocalApplets();
+        const normalizedRemote = remoteList.map(normalizeTip).filter(Boolean);
+        const localList = loadLocalTips();
 
-        // Mescla: itens do applets-geogebra.json prevalecem por ID; extras locais são preservados
         const mergedMap = new Map();
         normalizedRemote.forEach(item => mergedMap.set(item.id, item));
         localList.forEach(item => {
           if (!mergedMap.has(item.id)) mergedMap.set(item.id, item);
         });
 
-        applets = Array.from(mergedMap.values());
-        saveApplets(applets);
+        tips = Array.from(mergedMap.values());
+        saveTips(tips);
         statusEl.textContent = `Sincronizado (${normalizedRemote.length} no JSON)`;
         renderCards();
       } catch (err) {
-        console.warn('Não foi possível ler applets-geogebra.json:', err);
-        applets = loadLocalApplets();
+        tips = loadLocalTips();
         statusEl.textContent = 'Usando dados locais';
         renderCards();
       }
@@ -345,54 +381,6 @@
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
-    }
-
-    function downloadAppletHtml(applet) {
-      const imgBlock = applet.image
-        ? `<img src="${escapeHtml(applet.image)}" alt="${escapeHtml(applet.title)}" style="max-width:100%;max-height:260px;object-fit:cover;border-radius:10px;margin-bottom:16px;display:block;" />`
-        : '';
-
-      const standaloneHtml = `<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>${escapeHtml(applet.title)}</title>
-  <style>
-    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #f8fafc; color: #0f172a; }
-    header { padding: 14px 20px; background: #fff; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; }
-    h1 { margin: 0; font-size: 18px; }
-    a { color: #4f46e5; text-decoration: none; font-size: 14px; font-weight: 600; }
-    main { max-width: 1100px; margin: 20px auto; padding: 0 16px; }
-    .frame-wrap { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 12px rgba(15,23,42,.06); }
-    iframe { width: 100%; height: 75vh; min-height: 480px; border: 0; display: block; }
-    p { font-size: 14px; color: #475569; margin: 0 0 14px; }
-  </style>
-</head>
-<body>
-  <header>
-    <h1>${escapeHtml(applet.title)}</h1>
-    <a href="https://www.geogebra.org/m/${encodeURIComponent(applet.id)}" target="_blank" rel="noopener noreferrer">Abrir no GeoGebra ↗</a>
-  </header>
-  <main>
-    ${imgBlock}
-    <p>${escapeHtml(applet.description || 'Construção interativa no GeoGebra.')}</p>
-    <div class="frame-wrap">
-      <iframe src="https://www.geogebra.org/material/iframe/id/${encodeURIComponent(applet.id)}/width/900/height/600/border/888888/sfsb/true/smb/false/stb/false/stbh/false/ai/false/asb/false/sri/false/rc/false/ld/false/sdz/true/ctl/false" allowfullscreen></iframe>
-    </div>
-  </main>
-</body>
-</html>`;
-
-      const blob = new Blob([standaloneHtml], { type: 'text/html;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `geogebra-${applet.id}.html`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
     }
 
     function renderCategories() {
@@ -418,15 +406,15 @@
       const query = document.getElementById('searchInput').value.trim().toLowerCase();
       const likesMap = getLikesMap();
 
-      const filtered = applets
+      const filtered = tips
         .map((item, idx) => ({ item, idx }))
         .filter(({ item }) => {
           const matchCat = activeCategory === 'Todos' || item.category === activeCategory;
           const matchQuery =
             !query ||
-            (item.title || '').toLowerCase().includes(query) ||
-            (item.description || '').toLowerCase().includes(query) ||
-            (item.id || '').toLowerCase().includes(query);
+            item.title.toLowerCase().includes(query) ||
+            item.description.toLowerCase().includes(query) ||
+            item.command.toLowerCase().includes(query);
           return matchCat && matchQuery;
         });
 
@@ -437,18 +425,18 @@
       const emptyBtn = document.getElementById('btnEmptyAction');
       const count = document.getElementById('resultsCount');
 
-      count.textContent = `${filtered.length} ${filtered.length === 1 ? 'applet exibido' : 'applets exibidos'} (total: ${applets.length})`;
+      count.textContent = `${filtered.length} ${filtered.length === 1 ? 'dica exibida' : 'dicas exibidas'} (total: ${tips.length})`;
       grid.innerHTML = '';
 
       if (filtered.length === 0) {
         empty.classList.remove('hidden');
-        if (applets.length === 0) {
-          emptyMsg.textContent = 'Nenhum applet incluído ainda.';
-          emptySub.textContent = 'Clique em "+ Novo Applet" ou em "Atualizar do JSON".';
-          emptyBtn.textContent = '+ Novo Applet';
+        if (tips.length === 0) {
+          emptyMsg.textContent = 'Nenhuma dica cadastrada ainda.';
+          emptySub.textContent = 'Clique em "+ Nova Dica" ou em "Atualizar do JSON".';
+          emptyBtn.textContent = '+ Nova Dica';
           emptyBtn.onclick = () => openAddModal(-1);
         } else {
-          emptyMsg.textContent = 'Nenhum applet corresponde ao filtro atual.';
+          emptyMsg.textContent = 'Nenhuma dica corresponde ao filtro atual.';
           emptySub.textContent = 'Tente outra palavra-chave ou limpe os filtros.';
           emptyBtn.textContent = 'Limpar filtros';
           emptyBtn.onclick = () => {
@@ -462,13 +450,17 @@
       }
       empty.classList.add('hidden');
 
-      filtered.forEach(({ item: applet, idx }) => {
-        const liked = !!likesMap[applet.id];
-        const totalLikes = (applet.baseLikes || 0) + (liked ? 1 : 0);
+      filtered.forEach(({ item: tip, idx }) => {
+        const liked = !!likesMap[tip.id];
+        const totalLikes = (tip.baseLikes || 0) + (liked ? 1 : 0);
 
-        const coverHtml = applet.image
-          ? `<img src="${escapeHtml(applet.image)}" alt="${escapeHtml(applet.title)}" class="w-full h-40 object-cover rounded-lg mb-3 border border-slate-200" />`
-          : `<div class="w-full h-28 rounded-lg mb-3 bg-slate-100 border border-dashed border-slate-300 flex items-center justify-center text-xs text-slate-400">Sem imagem de capa</div>`;
+        const coverHtml = tip.image
+          ? `<img src="${escapeHtml(tip.image)}" alt="${escapeHtml(tip.title)}" class="w-full h-40 object-cover rounded-lg mb-3 border border-slate-200" />`
+          : `<div class="w-full h-24 rounded-lg mb-3 bg-slate-100 border border-dashed border-slate-300 flex items-center justify-center text-xs text-slate-400">Sem imagem de capa</div>`;
+
+        const cmdHtml = tip.command
+          ? `<div class="mb-3 px-2.5 py-1.5 rounded-md bg-slate-100 text-slate-800 text-xs font-mono truncate">${escapeHtml(tip.command)}</div>`
+          : '';
 
         const card = document.createElement('article');
         card.className = 'bg-white border border-slate-200 rounded-xl p-4 flex flex-col justify-between shadow-sm hover:shadow-md transition';
@@ -477,42 +469,37 @@
             ${coverHtml}
             <div class="flex items-center justify-between gap-2 mb-2">
               <span class="px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-indigo-50 text-indigo-700">
-                ${escapeHtml(applet.category)}
+                ${escapeHtml(tip.category)}
               </span>
               <div class="flex items-center gap-2">
-                <span class="text-[11px] font-mono text-slate-400">ID: ${escapeHtml(applet.id)}</span>
+                <span class="text-[11px] text-slate-400">${escapeHtml(tip.date)}</span>
                 <button data-edit="${idx}" class="text-[11px] font-medium text-slate-500 hover:text-indigo-600">Editar</button>
                 <button data-delete="${idx}" class="text-[11px] font-medium text-slate-500 hover:text-rose-600">Excluir</button>
               </div>
             </div>
-            <h2 class="text-base font-bold text-slate-900 mb-1 leading-snug">${escapeHtml(applet.title)}</h2>
-            <p class="text-sm text-slate-600 line-clamp-2 mb-3">${escapeHtml(applet.description || 'Construção interativa no GeoGebra.')}</p>
+            <h2 class="text-base font-bold text-slate-900 mb-1 leading-snug">${escapeHtml(tip.title)}</h2>
+            <p class="text-sm text-slate-600 line-clamp-2 mb-3">${escapeHtml(tip.description)}</p>
+            ${cmdHtml}
           </div>
 
           <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-            <button data-like="${escapeHtml(applet.id)}" class="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg transition ${liked ? 'bg-rose-50 text-rose-600' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
+            <button data-like="${escapeHtml(tip.id)}" class="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg transition ${liked ? 'bg-rose-50 text-rose-600' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
               <span>${liked ? '♥' : '♡'}</span>
               <span>${totalLikes}</span>
             </button>
-            <div class="flex items-center gap-1.5">
-              <button data-preview="${idx}" class="px-3 py-1.5 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg transition">
-                Visualizar
-              </button>
-              <button data-download="${idx}" class="px-3 py-1.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition">
-                Baixar HTML
-              </button>
-            </div>
+            <button data-read="${idx}" class="px-3.5 py-1.5 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg transition">
+              Ler dica
+            </button>
           </div>
         `;
 
-        card.querySelector('[data-like]').addEventListener('click', () => toggleLike(applet.id));
-        card.querySelector('[data-preview]').addEventListener('click', () => openPreview(applet));
-        card.querySelector('[data-download]').addEventListener('click', () => downloadAppletHtml(applet));
+        card.querySelector('[data-like]').addEventListener('click', () => toggleLike(tip.id));
+        card.querySelector('[data-read]').addEventListener('click', () => openReadModal(tip));
         card.querySelector('[data-edit]').addEventListener('click', () => openAddModal(idx));
         card.querySelector('[data-delete]').addEventListener('click', () => {
-          if (confirm(`Excluir "${applet.title}"?`)) {
-            applets.splice(idx, 1);
-            saveApplets(applets);
+          if (confirm(`Excluir "${tip.title}"?`)) {
+            tips.splice(idx, 1);
+            saveTips(tips);
             renderCards();
           }
         });
@@ -521,25 +508,57 @@
       });
     }
 
-    function openPreview(applet) {
-      currentPreviewApplet = applet;
-      document.getElementById('modalTitle').textContent = applet.title;
-      document.getElementById('modalMeta').textContent = `${applet.category} • ID: ${applet.id}`;
-      document.getElementById('modalExternalLink').href = `https://www.geogebra.org/m/${encodeURIComponent(applet.id)}`;
-      document.getElementById('modalIframe').src =
-        `https://www.geogebra.org/material/iframe/id/${encodeURIComponent(applet.id)}/width/900/height/600/border/888888/sfsb/true/smb/false/stb/false/stbh/false/ai/false/asb/false/sri/false/rc/false/ld/false/sdz/true/ctl/false`;
-      const modal = document.getElementById('previewModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
+    // Modal de Leitura
+    const readModal = document.getElementById('readModal');
+    function openReadModal(tip) {
+      document.getElementById('readMeta').textContent = `${tip.category} • ${tip.date}`;
+      document.getElementById('readTitle').textContent = tip.title;
+      document.getElementById('readDescription').textContent = tip.description;
 
-    function closePreview() {
-      const modal = document.getElementById('previewModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-      document.getElementById('modalIframe').src = '';
-      currentPreviewApplet = null;
+      const img = document.getElementById('readImage');
+      if (tip.image) {
+        img.src = tip.image;
+        img.alt = tip.title;
+        img.classList.remove('hidden');
+      } else {
+        img.src = '';
+        img.classList.add('hidden');
+      }
+
+      const cmdBox = document.getElementById('readCommandBox');
+      if (tip.command) {
+        document.getElementById('readCommand').textContent = tip.command;
+        cmdBox.classList.remove('hidden');
+      } else {
+        cmdBox.classList.add('hidden');
+      }
+
+      const stepsBox = document.getElementById('readStepsBox');
+      const stepsOl = document.getElementById('readSteps');
+      stepsOl.innerHTML = '';
+      if (tip.steps && tip.steps.length > 0) {
+        tip.steps.forEach(s => {
+          const li = document.createElement('li');
+          li.textContent = s;
+          stepsOl.appendChild(li);
+        });
+        stepsBox.classList.remove('hidden');
+      } else {
+        stepsBox.classList.add('hidden');
+      }
+
+      readModal.classList.remove('hidden');
+      readModal.classList.add('flex');
     }
+    function closeReadModal() {
+      readModal.classList.add('hidden');
+      readModal.classList.remove('flex');
+    }
+    document.getElementById('btnCloseRead').addEventListener('click', closeReadModal);
+    document.getElementById('btnCopyCommand').addEventListener('click', () => {
+      const cmd = document.getElementById('readCommand').textContent;
+      if (cmd && navigator.clipboard) navigator.clipboard.writeText(cmd);
+    });
 
     // Modal Adicionar / Editar
     const addModal = document.getElementById('addModal');
@@ -561,14 +580,15 @@
       document.getElementById('newImageFile').value = '';
       currentUploadedImageData = '';
 
-      if (editIdx >= 0 && applets[editIdx]) {
-        const item = applets[editIdx];
-        document.getElementById('addModalTitle').textContent = 'Editar Applet';
-        document.getElementById('newId').value = item.id || '';
+      if (editIdx >= 0 && tips[editIdx]) {
+        const item = tips[editIdx];
+        document.getElementById('addModalTitle').textContent = 'Editar Dica';
         document.getElementById('newTitle').value = item.title || '';
         document.getElementById('newCategory').value = item.category || 'Geometria';
         document.getElementById('newBaseLikes').value = item.baseLikes || 0;
+        document.getElementById('newCommand').value = item.command || '';
         document.getElementById('newDesc').value = item.description || '';
+        document.getElementById('newSteps').value = (item.steps || []).join('\n');
         const img = item.image || '';
         if (img.startsWith('data:')) {
           currentUploadedImageData = img;
@@ -578,7 +598,7 @@
         }
         updateImagePreview(img);
       } else {
-        document.getElementById('addModalTitle').textContent = 'Novo Applet';
+        document.getElementById('addModalTitle').textContent = 'Nova Dica';
         document.getElementById('addForm').reset();
         document.getElementById('editIndex').value = '-1';
         updateImagePreview('');
@@ -625,33 +645,28 @@
     document.getElementById('addForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const editIdx = parseInt(document.getElementById('editIndex').value, 10);
-      const id = extractAppletId(document.getElementById('newId').value);
       const title = document.getElementById('newTitle').value.trim();
-      const category = document.getElementById('newCategory').value;
-      const baseLikes = Math.max(0, parseInt(document.getElementById('newBaseLikes').value, 10) || 0);
-      const description = document.getElementById('newDesc').value.trim() || 'Construção interativa no GeoGebra.';
-      const imageUrl = document.getElementById('newImageUrl').value.trim();
-      const image = currentUploadedImageData || imageUrl || '';
+      if (!title) return;
 
-      if (!id || !title) return;
-
-      const entry = {
-        id,
+      const entry = normalizeTip({
+        id: editIdx >= 0 && tips[editIdx] ? tips[editIdx].id : makeTipId(title),
         title,
-        category,
-        description,
-        image,
-        baseLikes,
-        date: editIdx >= 0 && applets[editIdx] ? applets[editIdx].date : new Date().toISOString().slice(0, 10)
-      };
+        category: document.getElementById('newCategory').value,
+        baseLikes: parseInt(document.getElementById('newBaseLikes').value, 10) || 0,
+        command: document.getElementById('newCommand').value.trim(),
+        description: document.getElementById('newDesc').value.trim(),
+        steps: document.getElementById('newSteps').value,
+        image: currentUploadedImageData || document.getElementById('newImageUrl').value.trim(),
+        date: editIdx >= 0 && tips[editIdx] ? tips[editIdx].date : new Date().toISOString().slice(0, 10)
+      });
 
-      if (editIdx >= 0 && applets[editIdx]) {
-        applets[editIdx] = entry;
+      if (editIdx >= 0 && tips[editIdx]) {
+        tips[editIdx] = entry;
       } else {
-        applets.unshift(entry);
+        tips.unshift(entry);
       }
 
-      saveApplets(applets);
+      saveTips(tips);
       closeAddModal();
       renderCards();
     });
@@ -663,16 +678,25 @@
     document.getElementById('btnCancelAdd').addEventListener('click', closeAddModal);
     document.getElementById('searchBtn').addEventListener('click', renderCards);
     document.getElementById('searchInput').addEventListener('input', renderCards);
-    document.getElementById('btnClosePreview').addEventListener('click', closePreview);
-    document.getElementById('modalDownloadBtn').addEventListener('click', () => {
-      if (currentPreviewApplet) downloadAppletHtml(currentPreviewApplet);
+
+    document.getElementById('btnDownloadSite').addEventListener('click', () => {
+      const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'index.html';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
     });
 
     document.getElementById('btnClearAll').addEventListener('click', () => {
-      if (applets.length === 0) return;
-      if (confirm('Remover todos os applets locais? (Itens presentes no applets-geogebra.json voltarão ao recarregar a página.)')) {
-        applets = [];
-        saveApplets(applets);
+      if (tips.length === 0) return;
+      if (confirm('Remover todas as dicas locais?')) {
+        tips = [];
+        saveTips(tips);
         renderCards();
       }
     });
@@ -692,21 +716,21 @@
       try {
         const parsed = JSON.parse(document.getElementById('importJsonText').value);
         if (!Array.isArray(parsed)) throw new Error('O JSON precisa ser uma lista (array).');
-        const existingIds = new Set(applets.map(a => a.id));
+        const existingTitles = new Set(tips.map(t => t.title.toLowerCase()));
         let added = 0;
         parsed.forEach(item => {
-          const normalized = normalizeApplet(item);
-          if (normalized && !existingIds.has(normalized.id)) {
-            applets.push(normalized);
-            existingIds.add(normalized.id);
+          const normalized = normalizeTip(item);
+          if (normalized && !existingTitles.has(normalized.title.toLowerCase())) {
+            tips.push(normalized);
+            existingTitles.add(normalized.title.toLowerCase());
             added++;
           }
         });
-        saveApplets(applets);
+        saveTips(tips);
         toggleImportModal(false);
         document.getElementById('importJsonText').value = '';
         renderCards();
-        alert(`${added} applet(s) importado(s).`);
+        alert(`${added} dica(s) importada(s).`);
       } catch (err) {
         errEl.textContent = 'JSON inválido: ' + err.message;
         errEl.classList.remove('hidden');
@@ -714,11 +738,11 @@
     });
 
     document.getElementById('btnExportJson').addEventListener('click', () => {
-      const blob = new Blob([JSON.stringify(applets, null, 2)], { type: 'application/json' });
+      const blob = new Blob([JSON.stringify(tips, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'applets-geogebra.json';
+      a.download = 'dicas-geogebra.json';
       document.body.appendChild(a);
       a.click();
       a.remove();
